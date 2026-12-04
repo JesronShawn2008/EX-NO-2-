@@ -1,4 +1,4 @@
-<img width="500" height="435" alt="image" src="https://github.com/user-attachments/assets/451d57b0-9fea-4358-9cf0-ba407ffa0460" />## EX. NO:2 IMPLEMENTATION OF PLAYFAIR CIPHER
+## EX. NO:2 IMPLEMENTATION OF PLAYFAIR CIPHER
 
  
 
