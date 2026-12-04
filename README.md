@@ -1,11 +1,8 @@
-## EX. NO:2 IMPLEMENTATION OF PLAYFAIR CIPHER
+<img width="500" height="435" alt="image" src="https://github.com/user-attachments/assets/451d57b0-9fea-4358-9cf0-ba407ffa0460" />## EX. NO:2 IMPLEMENTATION OF PLAYFAIR CIPHER
 
  
 
 ## AIM:
- 
-
- 
 
 To write a C program to implement the Playfair Substitution technique.
 
@@ -35,9 +32,165 @@ STEP-5: Display the obtained cipher text.
 
 
 Program:
+```
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
 
+// Function to remove spaces and convert text to uppercase
+int prepareText(char *text, char *cleaned) {
+    int j = 0;
+    for (int i = 0; text[i] != '\0'; i++) {
+        if (isalpha(text[i])) {
+            cleaned[j++] = toupper(text[i]);
+        }
+    }
+    cleaned[j] = '\0';
+    return j;
+}
+
+// Function to generate the 5x5 key matrix
+void generateKeyTable(char *keyword, char keyTable[5][5]) {
+    int alphabet[26] = {0};
+    int r = 0, c = 0;
+
+    // Mark 'J' as used since 'I' and 'J' share the same cell
+    alphabet['J' - 'A'] = 1;
+
+    // Fill key matrix with keyword characters
+    for (int i = 0; keyword[i] != '\0'; i++) {
+        char ch = toupper(keyword[i]);
+        if (ch == 'J') ch = 'I';
+        
+        if (alphabet[ch - 'A'] == 0) {
+            keyTable[r][c] = ch;
+            alphabet[ch - 'A'] = 1;
+            c++;
+            if (c == 5) {
+                c = 0;
+                r++;
+            }
+        }
+    }
+
+    // Fill the remaining cells with the rest of the alphabet
+    for (char ch = 'A'; ch <= 'Z'; ch++) {
+        if (ch == 'J') continue;
+        
+        if (alphabet[ch - 'A'] == 0) {
+            keyTable[r][c] = ch;
+            alphabet[ch - 'A'] = 1;
+            c++;
+            if (c == 5) {
+                c = 0;
+                r++;
+            }
+        }
+    }
+}
+
+// Function to find the row and column of a character in the key table
+void search(char keyTable[5][5], char a, char b, int *r1, int *c1, int *r2, int *c2) {
+    if (a == 'J') a = 'I';
+    if (b == 'J') b = 'I';
+
+    for (int i = 0; i < 5; i++) {
+        for (int j = 0; j < 5; j++) {
+            if (keyTable[i][j] == a) {
+                *r1 = i;
+                *c1 = j;
+            }
+            if (keyTable[i][j] == b) {
+                *r2 = i;
+                *c2 = j;
+            }
+        }
+    }
+}
+
+// Function to encrypt the plaintext using Playfair cipher rules
+void encrypt(char *plaintext, char keyTable[5][5], char *ciphertext) {
+    char processed[100];
+    int len = prepareText(plaintext, processed);
+    int idx = 0;
+
+    // Format pairs (digrams) and handle duplicate letters with 'X'
+    for (int i = 0; i < len; i += 2) {
+        ciphertext[idx++] = processed[i];
+        if (i + 1 < len) {
+            if (processed[i] == processed[i + 1]) {
+                ciphertext[idx++] = 'X';
+                i--; // Step back to handle the duplicate in the next pair
+            } else {
+                ciphertext[idx++] = processed[i + 1];
+            }
+        } else {
+            // If the length is odd, pad with 'X'
+            ciphertext[idx++] = 'X';
+        }
+    }
+    ciphertext[idx] = '\0';
+
+    // Apply Playfair encryption rules on each pair
+    int pairLen = strlen(ciphertext);
+    for (int i = 0; i < pairLen; i += 2) {
+        int r1, c1, r2, c2;
+        search(keyTable, ciphertext[i], ciphertext[i + 1], &r1, &c1, &r2, &c2);
+
+        if (r1 == r2) {
+            // Rule 2: Same row, shift right (with wrap-around)
+            ciphertext[i] = keyTable[r1][(c1 + 1) % 5];
+            ciphertext[i + 1] = keyTable[r2][(c2 + 1) % 5];
+        } else if (c1 == c2) {
+            // Rule 3: Same column, shift down (with wrap-around)
+            ciphertext[i] = keyTable[(r1 + 1) % 5][c1];
+            ciphertext[i + 1] = keyTable[(r2 + 1) % 5][c2];
+        } else {
+            // Rule 4: Rectangle swap
+            ciphertext[i] = keyTable[r1][c2];
+            ciphertext[i + 1] = keyTable[r2][c1];
+        }
+    }
+}
+
+int main() {
+    char keyword[50], plaintext[100], ciphertext[150];
+    char keyTable[5][5];
+
+    printf("--- Playfair Cipher Implementation ---\n");
+    
+    printf("Enter the keyword: ");
+    fgets(keyword, sizeof(keyword), stdin);
+    keyword[strcspn(keyword, "\n")] = 0; // Remove trailing newline
+
+    printf("Enter the plaintext: ");
+    fgets(plaintext, sizeof(plaintext), stdin);
+    plaintext[strcspn(plaintext, "\n")] = 0; // Remove trailing newline
+
+    // Generate the key matrix
+    generateKeyTable(keyword, keyTable);
+
+    // Display the generated 5x5 Key Table
+    printf("\nGenerated 5x5 Key Matrix:\n");
+    for (int i = 0; i < 5; i++) {
+        for (int j = 0; j < 5; j++) {
+            printf("%c ", keyTable[i][j]);
+        }
+        printf("\n");
+    }
+
+    // Encrypt the text
+    encrypt(plaintext, keyTable, ciphertext);
+
+    printf("\nCiphertext: %s\n", ciphertext);
+
+    return 0;
+}
+```
 
 
 
 
 Output:
+<img width="500" height="435" alt="image" src="https://github.com/user-attachments/assets/e3e6c585-3da0-406b-a675-12323771ec0a" />
+
